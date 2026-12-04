@@ -422,17 +422,60 @@ final class FakeBackend implements SimulatorControls {
 
   // ------------------------------------------------------------- reads
 
+  final Map<String, String> _accounts = {};
+
   Future<Result<void>> signIn(String email, String password) async {
     if (latency > Duration.zero) await Future<void>.delayed(latency);
     if (!_serviceReachable) {
       return const Err(NetworkFailure('service unreachable'));
     }
-    if (password != FakeScenarios.demoPassword || !email.contains('@')) {
+    final stored = _accounts[email.toLowerCase()];
+    final valid = stored != null
+        ? stored == password
+        : password == FakeScenarios.demoPassword && email.contains('@');
+    if (!valid) {
       return const Err(UnauthorisedFailure('bad credentials'));
     }
     _signedIn = true;
     _email = email;
     _signedInChanges.add(true);
+    return const Ok(null);
+  }
+
+  Future<Result<void>> signUp(String email, String password) async {
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
+    if (!_serviceReachable) {
+      return const Err(NetworkFailure('service unreachable'));
+    }
+    final key = email.trim().toLowerCase();
+    if (!key.contains('@')) {
+      return const Err(ValidationFailure('Enter a valid email.'));
+    }
+    if (password.length < 8) {
+      return const Err(
+        ValidationFailure('Password must be at least 8 characters.'),
+      );
+    }
+    if (key == 'taken@example.com' || _accounts.containsKey(key)) {
+      return const Err(
+        ValidationFailure('An account with that email already exists.'),
+      );
+    }
+    _accounts[key] = password;
+    _signedIn = true;
+    _email = email.trim();
+    _signedInChanges.add(true);
+    return const Ok(null);
+  }
+
+  Future<Result<void>> sendPasswordReset(String email) async {
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
+    if (!_serviceReachable) {
+      return const Err(NetworkFailure('service unreachable'));
+    }
+    if (!email.contains('@')) {
+      return const Err(ValidationFailure('Enter a valid email.'));
+    }
     return const Ok(null);
   }
 
@@ -511,6 +554,16 @@ final class FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) => _b.signIn(email, password);
+
+  @override
+  Future<Result<void>> signUp({
+    required String email,
+    required String password,
+  }) => _b.signUp(email, password);
+
+  @override
+  Future<Result<void>> sendPasswordReset({required String email}) =>
+      _b.sendPasswordReset(email);
 
   @override
   Future<Result<void>> signOut() => _b.signOut();

@@ -8,6 +8,15 @@ abstract interface class AuthRepository {
     required String password,
   });
 
+  /// Creates a new owner account and signs in.
+  Future<Result<void>> signUp({
+    required String email,
+    required String password,
+  });
+
+  /// Sends a password-reset email.
+  Future<Result<void>> sendPasswordReset({required String email});
+
   /// Signs out and clears tokens and the cache.
   Future<Result<void>> signOut();
 

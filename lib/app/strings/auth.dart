@@ -6,9 +6,20 @@ abstract final class AuthStrings {
   static const showPassword = 'Show password';
   static const hidePassword = 'Hide password';
   static const signIn = 'Sign in';
+  static const createAccount = 'Create account';
+  static const confirmPassword = 'Confirm password';
+  static const forgotPassword = 'Forgot password?';
+  static const resetPasswordTitle = 'Reset password';
+  static const resetPasswordSubtitle =
+      'Enter your account email and we will send a password reset link.';
+  static const sendResetLink = 'Send reset link';
+  static const resetLinkSent =
+      'If an account exists for that email, a reset link has been sent.';
   static const emailEmpty = 'Enter your email.';
   static const emailInvalid = 'Enter a valid email.';
   static const passwordEmpty = 'Enter your password.';
+  static const passwordTooShort = 'Password must be at least 8 characters.';
+  static const passwordMismatch = 'Passwords do not match.';
   static const wrongCredentials = 'Email or password is incorrect.';
   static const sessionEnded = 'Your session has ended. Please sign in again.';
   static const demoHint = 'Demo: any email, password demo1234';

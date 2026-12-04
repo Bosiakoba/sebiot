@@ -80,6 +80,18 @@ class SessionController extends Notifier<SessionState> {
     return r;
   }
 
+  /// Creates an account and signs in, then routes to pairing or Dashboard.
+  Future<Result<void>> signUp(String email, String password) async {
+    final r = await ref
+        .read(signUpProvider)
+        .call(email: email, password: password);
+    if (r is Ok<void>) {
+      _signingOut = false;
+      await _resolveBoard();
+    }
+    return r;
+  }
+
   /// Called after pairing succeeds.
   void paired(Board board) => state = const SessionState(SessionStatus.ready);
 

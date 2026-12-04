@@ -48,3 +48,22 @@ const kMicroCedisPerCedi = 1000000;
 
 /// Default tariff name in the editor.
 const kDefaultTariffName = 'Residential';
+
+/// HTTP timeouts (master prompt 11.4).
+const kHttpConnectTimeout = Duration(seconds: 10);
+const kHttpReceiveTimeout = Duration(seconds: 15);
+
+/// GET retry backoff delays on transient network errors (POST never retries).
+const kGetRetryDelays = [Duration(milliseconds: 500), Duration(seconds: 1)];
+
+/// Polling cadence for command results when the WebSocket is disconnected.
+const kCommandPollInterval = Duration(seconds: 1);
+
+/// Exponential backoff sequence (in seconds) for WebSocket reconnection (11.3).
+const kLiveBackoffSeconds = [1, 2, 4, 8, 16, 30];
+
+/// Random jitter fraction (+/- 20%) applied to WebSocket reconnect delays.
+const kLiveJitterFraction = 0.2;
+
+/// Connection duration required before resetting WebSocket backoff to 1 s.
+const kLiveStableResetAfter = Duration(seconds: 10);

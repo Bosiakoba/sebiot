@@ -26,9 +26,11 @@ import '../../domain/usecases/restore_session.dart';
 import '../../domain/usecases/save_restoration_policy.dart';
 import '../../domain/usecases/save_schedule.dart';
 import '../../domain/usecases/save_tariff.dart';
+import '../../domain/usecases/send_password_reset.dart';
 import '../../domain/usecases/set_countdown.dart';
 import '../../domain/usecases/sign_in.dart';
 import '../../domain/usecases/sign_out.dart';
+import '../../domain/usecases/sign_up.dart';
 import '../../domain/usecases/switch_socket.dart';
 import '../../domain/usecases/watch_live_events.dart';
 
@@ -65,6 +67,12 @@ final isDemoProvider = Provider<bool>((ref) => false);
 // Use cases.
 final signInProvider = Provider(
   (ref) => SignIn(ref.watch(authRepositoryProvider)),
+);
+final signUpProvider = Provider(
+  (ref) => SignUp(ref.watch(authRepositoryProvider)),
+);
+final sendPasswordResetProvider = Provider(
+  (ref) => SendPasswordReset(ref.watch(authRepositoryProvider)),
 );
 final signOutProvider = Provider(
   (ref) => SignOut(ref.watch(authRepositoryProvider)),

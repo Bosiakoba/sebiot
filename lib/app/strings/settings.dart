@@ -57,10 +57,10 @@ abstract final class SettingsStrings {
       'The app never asks for or stores your Wi-Fi password. The board is '
       'set up directly.';
   static const wifiSteps = [
-    'Placeholder: hold the board\'s set-up button until its light blinks.',
-    'Placeholder: on your phone, join the Wi-Fi network the board creates.',
-    'Placeholder: follow the board\'s set-up page to choose your home Wi-Fi.',
-    'Placeholder: note the pairing code it shows, then return to this app.',
+    'Hold the board\'s set-up button for 3 seconds until its status LED blinks rapidly.',
+    'On your phone, open Wi-Fi settings and connect to the board\'s temporary network (SEB-Setup-XX).',
+    'Open 192.168.4.1 in your browser (or tap the sign-in prompt), choose your home Wi-Fi, and enter its password.',
+    'Reconnect your phone to normal internet, return to this app, and enter the pairing code printed on the board.',
   ];
 
   // Debug panel (dev flavour only).
