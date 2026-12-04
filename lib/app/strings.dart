@@ -1,0 +1,9 @@
+export 'strings/auth.dart';
+export 'strings/common.dart';
+export 'strings/dashboard.dart';
+export 'strings/events.dart';
+export 'strings/failure_messages.dart';
+export 'strings/history.dart';
+export 'strings/settings.dart';
+export 'strings/sockets.dart';
+export 'strings/timers.dart';
