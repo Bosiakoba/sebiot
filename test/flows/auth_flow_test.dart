@@ -84,4 +84,32 @@ void main() {
     expect(find.text(AuthStrings.sessionEnded), findsOneWidget);
     await finish(tester, backend);
   });
+
+  testWidgets('Create account and password reset bottom sheet flow', (
+    tester,
+  ) async {
+    final backend = await pumpApp(tester, signedIn: false, paired: false);
+
+    // Open Forgot password bottom sheet and submit an email.
+    await tester.tap(find.text(AuthStrings.forgotPassword));
+    await settle(tester);
+    expect(find.text(AuthStrings.resetPasswordTitle), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).last, 'new@home.gh');
+    await tester.tap(find.text(AuthStrings.sendResetLink));
+    await settle(tester);
+    expect(find.text(AuthStrings.resetLinkSent), findsOneWidget);
+
+    // Switch to Create account and register a new owner.
+    await tester.tap(find.text(AuthStrings.createAccount));
+    await settle(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), 'new@home.gh');
+    await tester.enterText(find.byType(TextFormField).at(1), 'strongpass1');
+    await tester.enterText(find.byType(TextFormField).at(2), 'strongpass1');
+    await tester.tap(
+      find.widgetWithText(FilledButton, AuthStrings.createAccount),
+    );
+    await settle(tester);
+    expect(find.text(AuthStrings.pairTitle), findsOneWidget);
+    await finish(tester, backend);
+  });
 }
