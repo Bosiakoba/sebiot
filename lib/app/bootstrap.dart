@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../data/fake/fake_backend.dart';
+import '../data/prod_stack.dart';
 import '../data/uuid_id_generator.dart';
 import '../features/shared/providers.dart';
 
@@ -23,20 +24,43 @@ List<Override> devOverrides(FakeBackend backend) => [
   isDemoProvider.overrideWithValue(true),
 ];
 
-/// Composition root for prod. The real data layer (master prompt WP 10:
-/// dio client, live channel, drift cache, secure storage, push) is not
-/// built yet, so prod refuses to start rather than run on demo data.
-List<Override> prodOverrides() {
-  const api = String.fromEnvironment('API_BASE_URL');
-  const ws = String.fromEnvironment('WS_URL');
-  if (!api.startsWith('https://') || !ws.startsWith('wss://')) {
+/// Composition root for prod: Firebase Authentication + Cloudflare Workers/D1
+/// REST API + Cloudflare Durable Objects WebSocket Secure live channel.
+List<Override> prodOverrides({
+  String apiBaseUrl = const String.fromEnvironment('API_BASE_URL'),
+  String wsUrl = const String.fromEnvironment('WS_URL'),
+  String firebaseApiKey = const String.fromEnvironment('FIREBASE_API_KEY'),
+}) {
+  if (!apiBaseUrl.startsWith('https://') || !wsUrl.startsWith('wss://')) {
     throw StateError(
       'API_BASE_URL must start with https:// and WS_URL with wss://.',
     );
   }
-  throw UnimplementedError(
-    'The real data layer (WP 10) is not built yet. Run the dev flavour.',
+  if (firebaseApiKey.isEmpty) {
+    throw StateError(
+      'FIREBASE_API_KEY must be provided via --dart-define for prod.',
+    );
+  }
+
+  final stack = ProdDataStack.create(
+    apiBaseUrl: apiBaseUrl,
+    wsUrl: wsUrl,
+    firebaseApiKey: firebaseApiKey,
   );
+
+  return [
+    authRepositoryProvider.overrideWithValue(stack.auth),
+    boardRepositoryProvider.overrideWithValue(stack.board),
+    commandRepositoryProvider.overrideWithValue(stack.command),
+    readingRepositoryProvider.overrideWithValue(stack.reading),
+    eventRepositoryProvider.overrideWithValue(stack.event),
+    scheduleRepositoryProvider.overrideWithValue(stack.schedule),
+    settingsRepositoryProvider.overrideWithValue(stack.settings),
+    liveRepositoryProvider.overrideWithValue(stack.live),
+    pushRepositoryProvider.overrideWithValue(stack.push),
+    idGeneratorProvider.overrideWithValue(UuidIdGenerator()),
+    isDemoProvider.overrideWithValue(false),
+  ];
 }
 
 /// No retries: a failed load shows its error and a "Try again" button.

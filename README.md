@@ -1,66 +1,37 @@
-# Smart Extension Board
+# Smart Extension Board (`sebiot`)
 
-Companion app for the four-socket IoT smart extension board (UMaT final-year
-project). Built from `../Master Prompt Smart Extension Board App (Flutter).md`.
+Companion Flutter app for the four-socket IoT Smart Extension Board (UMaT final-year BSc Computer Science & Engineering project). Built against `../Master Prompt Smart Extension Board App (Flutter).md`.
 
 ## Run
 
+### Development flavour (in-memory hardware simulator)
 ```bash
 flutter pub get
-flutter run                      # dev flavour: lib/main.dart -> main_dev.dart
-flutter run -t lib/main_dev.dart # same, explicit
+flutter run                      # lib/main.dart -> lib/main_dev.dart
+flutter run -t lib/main_dev.dart # explicit
 ```
+- Sign in with any email and password `demo1234`, or create a new account directly on the Sign in screen.
+- Pair with any 6–12 letters or digits (`UNKNOWN0` simulates an unrecognised code).
+- **Simulator panel:** More → Simulator (or Settings → About) to trigger slow/timed-out acks, rejections, board offline, service unreachable, mains outages, buffered events, session expiry, and empty states.
 
-The dev flavour runs entirely on an in-memory simulator (`lib/data/fake`).
-Every screen shows a **Demo data** tag while it is active.
-
-- Sign in with any email and the password `demo1234`.
-- Pair with any 6–12 letters or digits (`UNKNOWN0` is treated as unknown).
-- **Simulator panel:** More → Settings and policy → long-press the version
-  text. It holds every scenario in master prompt 11.6: slow / timed-out
-  acknowledgements, reject next command, board offline, service unreachable,
-  start outage / restore mains, buffered events, expire session, reset to empty.
-
-`lib/main_prod.dart` refuses to start: the real data layer (WP 10 — dio
-client, token interceptor, WebSocket live channel, drift cache, secure
-storage, FCM push) is not built yet. Swapping it in means implementing the
-interfaces in `lib/domain/repositories` and returning them from
-`prodOverrides()` in `lib/app/bootstrap.dart`; no screen changes.
-
-## Test
-
+### Production flavour (Firebase Auth + Cloudflare Workers / D1 / Durable Objects)
 ```bash
-flutter test          # or: bash tool/ci.sh
+flutter run -t lib/main_prod.dart \
+  --dart-define=API_BASE_URL=https://<your-worker>.workers.dev/v1 \
+  --dart-define=WS_URL=wss://<your-worker>.workers.dev/v1/live \
+  --dart-define=FIREBASE_API_KEY=<your-firebase-web-api-key>
 ```
+- Authentication uses **Firebase Authentication** (Sign up, Sign in, Password reset, silent token refresh) stored exclusively in platform secure storage (`flutter_secure_storage`).
+- Every API and WebSocket call attaches `Authorization: Bearer <firebase_id_token>` verified by the Cloudflare Worker against Google's JWKS and scoped to `owner_uid`.
+- Real-time relay confirmations, telemetry readings, and outage alerts stream over `wss://<host>/v1/live` backed by a per-board Cloudflare Durable Object (`BoardHub`), with automatic exponential-backoff reconnection and 1 s polling fallback for command acknowledgements.
 
-Test names start with the IDs from master prompt section 13 (U-, A-, W-, I-,
-AR-). The flows in `test/flows` drive the whole app on the simulator at
-360 × 800 dp, including a sweep of every screen at 130 % text in light and
-dark (W-07).
+## Architecture & Invariants
+- Clean 4-layer architecture (`presentation` → `application` → `domain` ← `data`) enforced by `test/architecture_test.dart` (`AR-01` to `AR-04`).
+- Pure Dart domain layer (`lib/domain`) with integer watt-hours (`WattHours`) and integer micro-cedis (`MicroCedis`) — zero floating-point money math.
+- Confirmed-only switching state machine (no optimistic relay toggles) and whole-board electrical readings only.
 
-## Layout
-
+## Verification
+```bash
+flutter analyze
+flutter test
 ```
-lib/core          Result, Failure, clock, constants, time and number formats, logger
-lib/domain        entities, value objects, services, repository interfaces, use cases (pure Dart)
-lib/data          fake backend + simulator (real data layer: WP 10, not built)
-lib/app           theme tokens, strings, router, bootstrap
-lib/features      one folder per screen: application/ (Riverpod) and presentation/
-```
-
-## Dependencies
-
-| Package | Purpose |
-| --- | --- |
-| material_ui | Material widgets (Flutter 3.50 moved Material out of the SDK) |
-| flutter_riverpod | State and dependency injection |
-| go_router | Navigation and the sign-in redirect |
-| equatable, meta | Value equality in the domain |
-| intl | Number grouping (en_GB) |
-| fl_chart | History bar charts |
-| uuid | Command and schedule ids |
-| mocktail, fake_async (dev) | Tests |
-
-Inter is bundled under `assets/fonts` (SIL Open Font Licence).
-
-Built with Flutter 3.50.0 / Dart 3.14.0.
