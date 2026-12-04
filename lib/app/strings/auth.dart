@@ -29,4 +29,11 @@ abstract final class AuthStrings {
       'restored.';
   static const notifyAllow = 'Allow';
   static const notifyNotNow = 'Not now';
+
+  static const tagline = 'Four-socket energy monitor and relay control';
+  static const ownerAccount = 'Owner account';
+  static const securityNote = 'Encrypted TLS session · Owner access only';
+  static const pairStepLabel = 'Hardware setup';
+  static const pairCodeFormatHint = '6–12 letters or digits from board setup';
+  static const wifiHelpSubtitle = 'Step-by-step board connection guide';
 }

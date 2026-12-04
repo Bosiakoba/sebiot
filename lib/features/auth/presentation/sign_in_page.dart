@@ -62,22 +62,29 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       _ => FailureMessages.of(failure),
     };
     final glow = context.tactile.glowActive;
+    final c = context.colors;
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: const Alignment(0, -0.85),
+            center: const Alignment(0, -0.82),
             radius: 0.95,
             colors: [
-              glow.withValues(alpha: Emphasis.glowSoft),
-              glow.withValues(alpha: 0),
+              glow.withValues(alpha: Emphasis.glowStrong),
+              glow.withValues(alpha: Emphasis.faint),
+              c.surface.withValues(alpha: 0),
             ],
           ),
         ),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Space.lg),
+              padding: const EdgeInsets.fromLTRB(
+                Space.md,
+                Space.lg,
+                Space.md,
+                Space.lg,
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: Sizes.formMaxWidth),
                 child: AutofillGroup(
@@ -88,9 +95,10 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                       children: [
                         const FadeSlideIn(
                           order: 0,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: BrandMark(),
+                          child: Center(
+                            child: BrandMark(
+                              size: Sizes.socketStage + Space.md,
+                            ),
                           ),
                         ),
                         const SizedBox(height: Space.lg),
@@ -98,6 +106,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                           order: 1,
                           child: Text(
                             CommonStrings.appName,
+                            textAlign: TextAlign.center,
                             style: context.text.headlineMedium,
                           ),
                         ),
@@ -106,8 +115,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                           order: 2,
                           child: Text(
                             AuthStrings.signInSubtitle,
-                            style: context.text.bodyLarge?.copyWith(
-                              color: context.colors.onSurfaceVariant,
+                            textAlign: TextAlign.center,
+                            style: context.text.bodyMedium?.copyWith(
+                              color: c.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -127,10 +137,39 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                         FadeSlideIn(
                           order: 3,
                           child: InstrumentCard(
+                            highlighted: true,
+                            glowColor: glow,
                             padding: const EdgeInsets.all(Space.lg),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: Sizes.numberBadge,
+                                      height: Sizes.numberBadge,
+                                      decoration: BoxDecoration(
+                                        color: c.primaryContainer,
+                                        borderRadius: BorderRadius.circular(
+                                          Radii.badge,
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        Icons.person_outline_rounded,
+                                        size: Sizes.iconSm,
+                                        color: c.onPrimaryContainer,
+                                      ),
+                                    ),
+                                    const SizedBox(width: Space.sm),
+                                    Expanded(
+                                      child: Text(
+                                        AuthStrings.ownerAccount,
+                                        style: context.text.titleSmall,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: Space.md),
                                 TextFormField(
                                   controller: _email,
                                   keyboardType: TextInputType.emailAddress,
@@ -183,7 +222,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                                           dimension: Sizes.iconMd,
                                           child: CircularProgressIndicator(
                                             strokeWidth: Sizes.progressStroke,
-                                            color: context.colors.onPrimary,
+                                            color: c.onPrimary,
                                             semanticsLabel:
                                                 CommonStrings.loading,
                                           ),
@@ -194,7 +233,29 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: Space.lg),
+                        const SizedBox(height: Space.md),
+                        FadeSlideIn(
+                          order: 4,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.verified_user_outlined,
+                                size: Sizes.iconXs,
+                                color: c.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: Space.xs),
+                              Flexible(
+                                child: Text(
+                                  AuthStrings.securityNote,
+                                  textAlign: TextAlign.center,
+                                  style: context.text.bodySmall,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: Space.md),
                         const Center(
                           child: DemoTag(label: AuthStrings.demoHint),
                         ),

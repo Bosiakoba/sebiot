@@ -90,22 +90,31 @@ class _PairPageState extends ConsumerState<PairPage> {
       _ => FailureMessages.of(failure),
     };
     final glow = context.tactile.glowActive;
+    final c = context.colors;
+    const showcaseSize = Sizes.socketStage + Space.xl + Space.sm;
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: const Alignment(0, -0.85),
+            center: const Alignment(0, -0.82),
             radius: 0.95,
             colors: [
-              glow.withValues(alpha: Emphasis.glowSoft),
-              glow.withValues(alpha: 0),
+              glow.withValues(alpha: Emphasis.glowStrong),
+              glow.withValues(alpha: Emphasis.faint),
+              c.surface.withValues(alpha: 0),
             ],
           ),
         ),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Space.lg),
+              padding: const EdgeInsets.fromLTRB(
+                Space.md,
+                Space.md,
+                Space.md,
+                Space.lg,
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: Sizes.formMaxWidth),
                 child: Form(
@@ -113,32 +122,117 @@ class _PairPageState extends ConsumerState<PairPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const FadeSlideIn(
+                      FadeSlideIn(
                         order: 0,
                         child: Center(
-                          child: TactileSocketShowcase(
-                            state: SwitchState.on,
-                            size: Sizes.socketStage + Space.xl,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.smd,
+                              vertical: Space.xs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: c.primaryContainer.withValues(
+                                alpha: Emphasis.rim,
+                              ),
+                              borderRadius: BorderRadius.circular(Radii.chip),
+                              border: Border.all(
+                                color: c.primary.withValues(
+                                  alpha: Emphasis.disabled,
+                                ),
+                                width: Sizes.hairline,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.memory_rounded,
+                                  size: Sizes.iconXs,
+                                  color: c.primary,
+                                ),
+                                const SizedBox(width: Space.xs),
+                                Text(
+                                  AuthStrings.pairStepLabel,
+                                  style: context.text.labelMedium?.copyWith(
+                                    color: c.onPrimaryContainer,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: Space.lg),
+                      const SizedBox(height: Space.md),
                       FadeSlideIn(
                         order: 1,
+                        child: Center(
+                          child: SizedBox(
+                            height: showcaseSize + Space.lg,
+                            child: Stack(
+                              alignment: Alignment.topCenter,
+                              clipBehavior: Clip.none,
+                              children: [
+                                const TactileSocketShowcase(
+                                  state: SwitchState.on,
+                                  size: showcaseSize,
+                                ),
+                                Positioned(
+                                  bottom: 0,
+                                  child: Container(
+                                    width: Sizes.orbButton,
+                                    height: Sizes.orbButton,
+                                    padding: const EdgeInsets.all(Space.xs),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: context.tactile.orbOuter,
+                                      border: Border.all(
+                                        color: c.primary,
+                                        width: Sizes.spinnerStroke,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: glow.withValues(
+                                            alpha: Emphasis.glowStrong,
+                                          ),
+                                          blurRadius: Space.md,
+                                        ),
+                                      ],
+                                    ),
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: context.tactile.orbInner,
+                                      ),
+                                      child: Icon(
+                                        Icons.link_rounded,
+                                        size: Sizes.iconMd,
+                                        color: c.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: Space.md),
+                      FadeSlideIn(
+                        order: 2,
                         child: Text(
                           AuthStrings.pairTitle,
                           style: context.text.headlineMedium,
                           textAlign: TextAlign.center,
                         ),
                       ),
-                      const SizedBox(height: Space.sm),
+                      const SizedBox(height: Space.xs),
                       FadeSlideIn(
-                        order: 2,
+                        order: 3,
                         child: Text(
                           AuthStrings.pairBody,
                           textAlign: TextAlign.center,
-                          style: context.text.bodyLarge?.copyWith(
-                            color: context.colors.onSurfaceVariant,
+                          style: context.text.bodyMedium?.copyWith(
+                            color: c.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -148,8 +242,10 @@ class _PairPageState extends ConsumerState<PairPage> {
                         const SizedBox(height: Space.md),
                       ],
                       FadeSlideIn(
-                        order: 3,
+                        order: 4,
                         child: InstrumentCard(
+                          highlighted: true,
+                          glowColor: glow,
                           padding: const EdgeInsets.all(Space.lg),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,6 +261,7 @@ class _PairPageState extends ConsumerState<PairPage> {
                                 style: context.readings.readingSmall,
                                 decoration: const InputDecoration(
                                   labelText: AuthStrings.pairingCode,
+                                  helperText: AuthStrings.pairCodeFormatHint,
                                   counterText: '',
                                   prefixIcon: Icon(Icons.pin_outlined),
                                 ),
@@ -177,7 +274,16 @@ class _PairPageState extends ConsumerState<PairPage> {
                               const SizedBox(height: Space.lg),
                               FilledButton(
                                 onPressed: state.submitting ? null : _submit,
-                                child: const Text(AuthStrings.pairButton),
+                                child: state.submitting
+                                    ? SizedBox.square(
+                                        dimension: Sizes.iconMd,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: Sizes.progressStroke,
+                                          color: c.onPrimary,
+                                          semanticsLabel: CommonStrings.loading,
+                                        ),
+                                      )
+                                    : const Text(AuthStrings.pairButton),
                               ),
                             ],
                           ),
@@ -185,15 +291,27 @@ class _PairPageState extends ConsumerState<PairPage> {
                       ),
                       const SizedBox(height: Space.md),
                       FadeSlideIn(
-                        order: 4,
+                        order: 5,
                         child: InstrumentCard(
                           padding: EdgeInsets.zero,
                           child: ListTile(
-                            leading: Icon(
-                              Icons.wifi_rounded,
-                              color: context.colors.primary,
+                            leading: Container(
+                              width: Sizes.touch - Space.sm,
+                              height: Sizes.touch - Space.sm,
+                              decoration: BoxDecoration(
+                                color: c.primaryContainer,
+                                borderRadius: BorderRadius.circular(
+                                  Radii.control,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.wifi_rounded,
+                                size: Sizes.iconMd,
+                                color: c.onPrimaryContainer,
+                              ),
                             ),
                             title: const Text(AuthStrings.wifiHelpLink),
+                            subtitle: const Text(AuthStrings.wifiHelpSubtitle),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => context.push(Routes.wifi),
                           ),
