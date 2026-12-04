@@ -67,6 +67,8 @@ abstract final class Motion {
   static const entrance = Duration(milliseconds: 420);
   static const staggerStep = Duration(milliseconds: 55);
   static const pulse = Duration(milliseconds: 2200);
+  static const loaderOrbit = Duration(milliseconds: 1600);
+  static const setupSequence = Duration(milliseconds: 2100);
   static const counter = Duration(milliseconds: 480);
   static const pressScale = 0.975;
   static const slideOffset = 14.0;

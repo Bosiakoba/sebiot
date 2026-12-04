@@ -12,11 +12,18 @@ enum SessionStatus { unknown, signedOut, signedInNoBoard, ready }
 
 /// Session state, read by the router redirect.
 final class SessionState {
-  const SessionState(this.status, {this.sessionEnded = false});
+  const SessionState(
+    this.status, {
+    this.sessionEnded = false,
+    this.justPaired = false,
+  });
   final SessionStatus status;
 
   /// True when the session ended by itself (shown on Sign in).
   final bool sessionEnded;
+
+  /// True right after pairing succeeds so the animated setup screen plays once.
+  final bool justPaired;
 }
 
 /// Restores the session on launch and follows sign-in, pairing and
@@ -93,7 +100,15 @@ class SessionController extends Notifier<SessionState> {
   }
 
   /// Called after pairing succeeds.
-  void paired(Board board) => state = const SessionState(SessionStatus.ready);
+  void paired(Board board) =>
+      state = const SessionState(SessionStatus.ready, justPaired: true);
+
+  /// Called once the post-pairing animated setup sequence completes.
+  void completeSetup() {
+    if (state.status == SessionStatus.ready && state.justPaired) {
+      state = const SessionState(SessionStatus.ready);
+    }
+  }
 
   /// Called after the board is unpaired.
   void unpaired() => state = const SessionState(SessionStatus.signedInNoBoard);

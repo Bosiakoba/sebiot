@@ -47,4 +47,12 @@ abstract final class AuthStrings {
   static const pairStepLabel = 'Hardware setup';
   static const pairCodeFormatHint = '6–12 letters or digits from board setup';
   static const wifiHelpSubtitle = 'Step-by-step board connection guide';
+
+  static const setupTitle = 'Preparing your board';
+  static const setupSubtitle =
+      'Verifying live connection and confirmed socket states';
+  static const setupStepLink = 'Linking extension board';
+  static const setupStepSockets = 'Syncing sockets 1 to 4';
+  static const setupStepMains = 'Reading live mains supply';
+  static const setupReady = 'Board ready';
 }

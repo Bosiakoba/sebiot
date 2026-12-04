@@ -9,8 +9,10 @@ import '../../../core/number_format.dart';
 import '../../../core/time_format.dart';
 import '../../../domain/entities/socket_unit.dart';
 import '../../../domain/services/board_status_resolver.dart';
+import '../../pairing/presentation/board_setup_view.dart';
 import '../../shared/application/board_session_controller.dart';
 import '../../shared/application/command_sync_controller.dart';
+import '../../shared/application/session_controller.dart';
 import '../../shared/presentation/widgets/age_label.dart';
 import '../../shared/presentation/widgets/board_header.dart';
 import '../../shared/presentation/widgets/error_view.dart';
@@ -62,6 +64,12 @@ class DashboardPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final justPaired = ref.watch(sessionProvider.select((s) => s.justPaired));
+    if (justPaired) {
+      return BoardSetupView(
+        onComplete: () => ref.read(sessionProvider.notifier).completeSetup(),
+      );
+    }
     final view = ref.watch(dashboardProvider);
     final s = view.session;
     Future<void> refresh() async {

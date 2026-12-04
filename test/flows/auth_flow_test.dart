@@ -48,7 +48,9 @@ void main() {
     await settle(tester);
     expect(find.text(AuthStrings.notifyTitle), findsOneWidget);
     await tester.tap(find.text(AuthStrings.notifyNotNow));
-    await settle(tester);
+    await settle(tester, const Duration(milliseconds: 500));
+    expect(find.text(AuthStrings.setupTitle), findsOneWidget);
+    await settle(tester, const Duration(milliseconds: 2000));
     expect(find.text(DashboardStrings.powerNow), findsOneWidget);
 
     // Sign out from Settings, behind a confirmation.
